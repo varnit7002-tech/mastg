@@ -6,12 +6,13 @@
                            
     MastgTest_reversed.java
     ❯❱ rules.mastg-android-random-apis-insufficient-entropy
+          ❰❰ Blocking ❱❱
           [MASVS-CRYPTO-1] The application makes use of random number generators with insufficient entropy.
                                                                                                            
-           22┆ double random1 = new Random().nextDouble();
+           37┆ new Random().nextBytes(bytes);
             ⋮┆----------------------------------------
-           23┆ double random2 = 1 + Math.random();
-            ⋮┆----------------------------------------
-           27┆ password.append("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".charAt(ran
+           56┆ password.append("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".charAt(ran
                dom.nextInt("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".length())));  
+            ⋮┆----------------------------------------
+           65┆ return (String) colors.get((int) (Math.random() * ((double) colors.size())));
 

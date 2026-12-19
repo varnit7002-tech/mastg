@@ -8,11 +8,13 @@ test: MASTG-TEST-0204
 
 ## Sample
 
+The sample generates four values for different purposes: a session token, a password, a color for the user's avatar, and a password reset code. Each one is generated in its own function so that the purpose of every random value is clear in the code.
+
 {{ MastgTest.kt # MastgTest_reversed.java }}
 
 ## Steps
 
-Let's run our @MASTG-TOOL-0110 rule against the sample code.
+Let's run our @MASTG-TOOL-0110 rule against the reversed code.
 
 {{ ../../../../rules/mastg-android-random-apis-insufficient-entropy.yml }}
 
@@ -20,18 +22,18 @@ Let's run our @MASTG-TOOL-0110 rule against the sample code.
 
 ## Observation
 
-The rule has identified three instances in the code file where an insecure random number generator is used. The specified line numbers can be located in the original code for further investigation and remediation.
+The rule has identified three instances in the reversed code where an insecure random number generator is used.
 
 {{ output.txt }}
 
 ## Evaluation
 
-The test case fails because the app generates random numbers using insecure APIs in security-relevant contexts.
+The test case fails because the app uses insecure random number generators in security-relevant contexts.
 
-Review each of the reported instances.
+The rule only shows where an insecure API is called, not what the value is used for. Review each finding together with the reversed code to decide whether it's a real issue:
 
-- Line 22 uses `new Random().nextDouble()`, but the value (`random1`) is only added to the returned string and isn't used in a security-relevant context.
-- Line 23 uses `Math.random()`, and the value (`random2`) is also only added to the returned string, so it isn't used in a security-relevant context either.
-- Line 27 is part of the password generation loop, which is a security-critical operation.
+- Line 37 uses `new Random().nextBytes(bytes)` in `generateSessionToken()` to fill the bytes of the session token. The token identifies the logged-in user, so a predictable value could let an attacker guess a valid token. This is a security-relevant use.
+- Line 56 uses `random.nextInt(...)` in `generatePassword()` to pick each character of the password. A predictable generator makes the generated password easier to guess. This is a security-relevant use.
+- Line 65 uses `Math.random()` in `pickAvatarColor()` to pick one of four colors for the avatar. The value is only used in the UI and has no security impact, so this finding is not a vulnerability in this context.
 
-Note that line 31 did not trigger the rule because the random number is generated using `SecureRandom` which is a secure random number generator.
+Line 69 didn't trigger the rule because `generateResetCode()` uses `SecureRandom`, which is a cryptographically secure random number generator.

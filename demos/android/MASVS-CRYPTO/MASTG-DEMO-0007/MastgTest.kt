@@ -1,37 +1,55 @@
 package org.owasp.mastestapp
 
 import android.content.Context
-import java.util.Random
-import java.lang.*
 import java.security.SecureRandom
+import java.util.Random
 
 class MastgTest (private val context: Context){
 
     fun mastgTest(): String {
+        val sessionToken = generateSessionToken()
+        val password = generatePassword(16)
+        val avatarColor = pickAvatarColor()
+        val resetCode = generateResetCode()
 
-        // FAIL: [android-insecure-random-use] Insecure random API. The value is only added to the returned string and isn't used in a security-relevant context.
-        val random1 = Random().nextDouble()
+        return "Session token: $sessionToken\n" +
+            "Generated password: $password\n" +
+            "Avatar color: $avatarColor\n" +
+            "Reset code: $resetCode"
+    }
 
-        // FAIL: [android-insecure-random-use] Insecure random API. The value is only added to the returned string and isn't used in a security-relevant context.
-        val random2 = 1 + Math.random()
+    // The session token identifies the logged-in user, so it must not be predictable.
+    private fun generateSessionToken(): String {
+        val bytes = ByteArray(16)
+        // FAIL: [android-insecure-random-use] java.util.Random is used to generate a session token.
+        Random().nextBytes(bytes)
+        return bytes.joinToString("") { "%02x".format(it) }
+    }
 
-        val length = 16
+    // The generated password protects the user's account, so it must not be predictable.
+    private fun generatePassword(length: Int): String {
         val characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"
         val random = Random()
         val password = StringBuilder(length)
-
         for (i in 0 until length) {
-            // FAIL: [android-insecure-random-use] The app insecurely uses random numbers for generating passwords, which is a security-relevant context.
+            // FAIL: [android-insecure-random-use] java.util.Random is used to generate a password.
             password.append(characters[random.nextInt(characters.length)])
         }
+        return password.toString()
+    }
 
-        val random3 = password.toString()
+    // The avatar color is only used to decorate the UI and has no security impact.
+    private fun pickAvatarColor(): String {
+        val colors = listOf("#E53935", "#1E88E5", "#43A047", "#FDD835")
+        // PASS: [android-insecure-random-use] Math.random() is reported by the rule, but the value only picks a UI color.
+        return colors[(Math.random() * colors.size).toInt()]
+    }
 
-        // PASS: [android-insecure-random-use] The app uses a secure random number generator.
-
-        val random4 = SecureRandom().nextInt(21)
-
-        return "Generated random numbers:\n$random1 \n$random2 \n$random3 \n$random4"
+    // The reset code is a one-time secret sent to the user, so it must not be predictable.
+    private fun generateResetCode(): String {
+        // PASS: [android-insecure-random-use] SecureRandom is used to generate the reset code.
+        val code = SecureRandom().nextInt(1_000_000)
+        return "%06d".format(code)
     }
 
 }
